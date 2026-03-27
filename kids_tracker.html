@@ -3,26 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>متتبع نمو الأطفال</title>
+    <title>تتبع تطور الأطفال</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        #statsCanvas { width: 100%; height: 40vh; }
+    </style>
 </head>
 <body>
-    <h1>متتبع نمو الأطفال</h1>
-    <p>مرحبًا بكم في متتبع نمو الأطفال. هنا يمكنكم متابعة أبعاد النمو المختلفة لأطفالكم.</p>
-    <h2>تفاصيل الطفل</h2>
-    <form>
-        <label for="name">اسم الطفل:</label>
-        <input type="text" id="name" name="name" required>
-
-        <label for="age">العمر:</label>
-        <input type="number" id="age" name="age" required>
-
-        <label for="weight">الوزن (كجم):</label>
-        <input type="number" id="weight" name="weight" step="0.1" required>
-
-        <label for="height">الطول (سم):</label>
-        <input type="number" id="height" name="height" step="0.1" required>
-
-        <button type="submit">احفظ التفاصيل</button>
-    </form>
+    <h1>تتبع تطور الأطفال</h1>
+    <div id="development-tracking">
+        <h2>الأنشطة الدينية</h2>
+        <textarea id="religiousActivities" placeholder="أدخل الأنشطة الدينية"></textarea>
+        <h2>التعليم</h2>
+        <textarea id="education" placeholder="أدخل المعلومات التعليمية"></textarea>
+        <h2>المساعدة المنزلية</h2>
+        <textarea id="homeHelp" placeholder="أدخل معلومات المساعدة المنزلية"></textarea>
+        <h2>الرياضة</h2>
+        <textarea id="sports" placeholder="أدخل معلومات الرياضة"></textarea>
+        <h2>الصحة</h2>
+        <textarea id="health" placeholder="أدخل معلومات الصحة"></textarea>
+        <h2>وقت الشاشة</h2>
+        <textarea id="screenTime" placeholder="أدخل وقت الشاشة"></textarea>
+        <h2>تتبع المزاج</h2>
+        <textarea id="moodTracking" placeholder="أدخل معلومات المزاج"></textarea>
+    </div>
+    <button id="saveData">احفظ البيانات</button>
+    <canvas id="statsCanvas"></canvas>
+    <script>
+        document.getElementById('saveData').onclick = function() {
+            const data = {
+                religious: document.getElementById('religiousActivities').value,
+                education: document.getElementById('education').value,
+                homeHelp: document.getElementById('homeHelp').value,
+                sports: document.getElementById('sports').value,
+                health: document.getElementById('health').value,
+                screenTime: document.getElementById('screenTime').value,
+                mood: document.getElementById('moodTracking').value
+            };
+            localStorage.setItem('kidsDevelopmentData', JSON.stringify(data));
+            alert('تم حفظ البيانات بنجاح!');
+            updateStatistics();
+        };
+        function updateStatistics() {
+            const data = JSON.parse(localStorage.getItem('kidsDevelopmentData')) || {};
+            // Prepare data for Chart.js
+            const labels = ['الدينية', 'التعليم', 'المساعدة المنزلية', 'الرياضة', 'الصحة', 'وقت الشاشة', 'المزاج'];
+            const statsData = labels.map(label => data[label.toLowerCase()] ? Number(data[label.toLowerCase()]) : 0);
+            const ctx = document.getElementById('statsCanvas').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'تتبع التطور',
+                        data: statsData,
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        yAxes: [{
+                            ticks: { beginAtZero: true }
+                        }]
+                    }
+                }
+            });
+        }
+    </script>
 </body>
 </html>
