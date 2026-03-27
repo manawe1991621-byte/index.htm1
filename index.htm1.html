@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FM Tracker">
+<title>Fibromyalgia Daily Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --pink:#C2185B;--dark-pink:#880E4F;--light-pink:#FCE4EC;--mid-pink:#F8BBD9;
+  --teal:#009688;--purple:#9C27B0;--amber:#F59E0B;--green:#15803D;
+  --bg:#fff;--bg2:#f8f8f8;--bg3:#f3f3f3;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:#e5e5e5;--radius:12px;--radius-sm:8px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;
+  --text:#f2f2f7;--text2:#aeaeb2;--text3:#636366;--border:#3a3a3c;
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;padding-bottom:80px}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 8px;gap:3px;border:none;background:none;cursor:pointer;color:var(--text3);font-size:10px;font-weight:500}
+.nav-btn.active{color:var(--pink)}
+.nav-icon{font-size:22px;line-height:1}
+
+/* HEADER */
+.header{padding:16px 16px 8px;background:var(--bg);position:sticky;top:0;z-index:50;border-bottom:1px solid var(--border)}
+.header h1{font-size:20px;font-weight:600;color:var(--text)}
+.header p{font-size:13px;color:var(--text2);margin-top:2px}
+
+/* SCREENS */
+.screen{display:none;padding:16px}
+.screen.active{display:block}
+
+/* CARDS */
+.card{background:var(--bg2);border-radius:var(--radius);padding:16px;margin-bottom:12px;border:1px solid var(--border)}
+.card-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px;display:block}
+
+/* SLIDERS */
+.slider-group{margin-bottom:16px}
+.slider-group:last-child{margin-bottom:0}
+.slider-row{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
+.slider-row input[type=range]{flex:1;height:4px;accent-color:var(--pink)}
+.slider-val{min-width:32px;text-align:center;font-size:16px;font-weight:600;color:var(--pink)}
+.slider-title{font-size:14px;font-weight:500;color:var(--text)}
+.slider-ends{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:12px}
+
+/* CHECKBOXES */
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act-item{display:flex;align-items:center;gap:8px;padding:10px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);cursor:pointer;font-size:13px;color:var(--text);font-weight:500;transition:all .15s;user-select:none}
+.act-item.on{background:var(--light-pink);border-color:var(--pink);color:var(--dark-pink)}
+.act-check{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;transition:all .15s}
+.act-item.on .act-check{background:var(--pink);border-color:var(--pink);color:#fff}
+
+/* SELECT */
+select{width:100%;padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;margin-bottom:12px;appearance:none;-webkit-appearance:none}
+
+/* TEXTAREA */
+textarea{width:100%;padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;resize:none;font-family:inherit}
+
+/* BUTTON */
+.btn{width:100%;padding:16px;border-radius:var(--radius);border:none;background:var(--pink);color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin-top:4px;transition:background .15s}
+.btn:active{background:var(--dark-pink)}
+
+/* MEDICATIONS */
+.med-card{background:var(--bg2);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:10px;overflow:hidden;cursor:pointer;transition:all .15s}
+.med-card.taken{background:var(--light-pink);border-color:var(--pink)}
+.med-main{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.med-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.med-icon-1{background:var(--light-pink)}
+.med-icon-2{background:#E0F5F5}
+.med-icon-3{background:#F3E8FF}
+.med-info{flex:1}
+.med-name{font-size:15px;font-weight:600;color:var(--text)}
+.med-sub{font-size:12px;color:var(--text2);margin-top:1px}
+.med-circle{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;transition:all .15s}
+.med-card.taken .med-circle{background:var(--pink);border-color:var(--pink)}
+.streak-bar{display:flex;gap:3px;padding:0 16px 12px}
+.sd{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff}
+.sd-taken{background:var(--pink)}
+.sd-miss{background:var(--mid-pink);color:var(--dark-pink)}
+.sd-empty{background:var(--bg3);color:var(--text3)}
+.med-note{padding:0 16px 12px;display:none}
+.med-note.open{display:block}
+.adh-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.adh-box{background:var(--bg2);border-radius:var(--radius-sm);padding:12px 8px;text-align:center;border:1px solid var(--border)}
+.adh-val{font-size:20px;font-weight:700;color:var(--pink)}
+.adh-lbl{font-size:10px;color:var(--text2);margin-top:2px}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.metric{background:var(--bg2);border-radius:var(--radius-sm);padding:14px 12px;border:1px solid var(--border)}
+.metric-val{font-size:24px;font-weight:700;color:var(--pink)}
+.metric-lbl{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* CHARTS */
+.chart-wrap{position:relative;width:100%;height:200px;margin-bottom:4px}
+.chart-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--text2);margin-bottom:12px}
+.chart-legend span{display:flex;align-items:center;gap:4px}
+.dot{width:10px;height:10px;border-radius:2px;display:inline-block;flex-shrink:0}
+
+/* INSIGHTS */
+.insight{padding:12px 14px;border-radius:var(--radius-sm);font-size:13px;margin-bottom:8px;border-left:3px solid;line-height:1.5}
+.ins-good{background:#FCE4EC;border-color:var(--pink);color:var(--dark-pink)}
+.ins-warn{background:#FEF9C3;border-color:#D97706;color:#92400E}
+.ins-info{background:#F3E8FF;border-color:var(--purple);color:#5B21B6}
+
+/* HISTORY */
+.entry{background:var(--bg2);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;border:1px solid var(--border)}
+.entry-date{font-size:12px;color:var(--text2);margin-bottom:6px}
+.entry-stats{display:flex;gap:12px;font-size:13px;flex-wrap:wrap}
+.entry-stat{display:flex;align-items:center;gap:4px}
+.entry-stat b{font-weight:700}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-left:auto}
+.pill-green{background:#DCFCE7;color:#15803D}
+.pill-amber{background:#FEF9C3;color:#D97706}
+.pill-pink{background:var(--light-pink);color:var(--dark-pink)}
+
+/* EMPTY */
+.empty{text-align:center;padding:48px 24px;color:var(--text3)}
+.empty-icon{font-size:48px;margin-bottom:12px}
+.empty p{font-size:14px;line-height:1.6}
+
+/* TOAST */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--dark-pink);color:#fff;padding:12px 24px;border-radius:30px;font-size:14px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1}
+
+/* SAFE AREA */
+.safe-top{padding-top:env(safe-area-inset-top)}
+</style>
+</head>
+<body>
+
+<div class="header safe-top">
+  <h1>FM Daily Tracker</h1>
+  <p id="hdr-date">Loading...</p>
+</div>
+
+<!-- SCREENS -->
+<div id="s-checkin" class="screen active">
+  <div class="card">
+    <span class="card-label">Pain levels</span>
+    <div class="slider-group">
+      <div class="slider-title">Overall pain</div>
+      <div class="slider-row"><input type="range" min="0" max="10" value="5" id="pain" oninput="sv(this,'vp')"><span class="slider-val" id="vp">5</span></div>
+      <div class="slider-ends"><span>No pain</span><span>Worst</span></div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-title">Lower back &amp; legs</div>
+      <div class="slider-row"><input type="range" min="0" max="10" value="5" id="back" oninput="sv(this,'vb')"><span class="slider-val" id="vb">5</span></div>
+      <div class="slider-ends"><span>No pain</span><span>Worst</span></div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-title">Neck &amp; shoulders</div>
+      <div class="slider-row"><input type="range" min="0" max="10" value="5" id="neck" oninput="sv(this,'vn')"><span class="slider-val" id="vn">5</span></div>
+      <div class="slider-ends"><span>No pain</span><span>Worst</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Sleep &amp; fatigue</span>
+    <div class="slider-group">
+      <div class="slider-title">Sleep quality</div>
+      <div class="slider-row"><input type="range" min="0" max="10" value="5" id="sleep" oninput="sv(this,'vs')"><span class="slider-val" id="vs">5</span></div>
+      <div class="slider-ends"><span>Terrible</span><span>Perfect</span></div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-title">Energy level</div>
+      <div class="slider-row"><input type="range" min="0" max="10" value="5" id="energy" oninput="sv(this,'ve')"><span class="slider-val" id="ve">5</span></div>
+      <div class="slider-ends"><span>Exhausted</span><span>Full energy</span></div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-title">Brain fog / Focus</div>
+      <div class="slider-row"><input type="range" min="0" max="10" value="5" id="fog" oninput="sv(this,'vf')"><span class="slider-val" id="vf">5</span></div>
+      <div class="slider-ends"><span>Very foggy</span><span>Crystal clear</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Program activities today</span>
+    <div class="act-grid" id="acts">
+      <div class="act-item" data-val="walk" onclick="toggleAct(this)"><div class="act-check"></div>Morning walk</div>
+      <div class="act-item" data-val="stretch" onclick="toggleAct(this)"><div class="act-check"></div>Stretching</div>
+      <div class="act-item" data-val="pool" onclick="toggleAct(this)"><div class="act-check"></div>Water therapy</div>
+      <div class="act-item" data-val="yoga" onclick="toggleAct(this)"><div class="act-check"></div>Yoga / Tai Chi</div>
+      <div class="act-item" data-val="breath" onclick="toggleAct(this)"><div class="act-check"></div>Breathing 4-7-8</div>
+      <div class="act-item" data-val="meditate" onclick="toggleAct(this)"><div class="act-check"></div>Meditation</div>
+      <div class="act-item" data-val="diet" onclick="toggleAct(this)"><div class="act-check"></div>Anti-inflam. diet</div>
+      <div class="act-item" data-val="sunlight" onclick="toggleAct(this)"><div class="act-check"></div>Sunlight 15+ min</div>
+      <div class="act-item" data-val="journal" onclick="toggleAct(this)"><div class="act-check"></div>Journaling</div>
+      <div class="act-item" data-val="water" onclick="toggleAct(this)"><div class="act-check"></div>8 glasses water</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Mood &amp; other symptoms</span>
+    <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px">Mood today</div>
+    <select id="mood">
+      <option value="5">😊  Very positive</option>
+      <option value="4">🙂  Good</option>
+      <option value="3" selected>😐  Neutral</option>
+      <option value="2">😔  Low</option>
+      <option value="1">😰  Very low / anxious</option>
+    </select>
+    <div class="slider-group">
+      <div class="slider-title">IBS / digestive symptoms</div>
+      <div class="slider-row"><input type="range" min="0" max="10" value="3" id="ibs" oninput="sv(this,'vi')"><span class="slider-val" id="vi">3</span></div>
+      <div class="slider-ends"><span>None</span><span>Severe</span></div>
+    </div>
+    <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px">Headache</div>
+    <select id="headache">
+      <option value="0">None</option>
+      <option value="1">Mild</option>
+      <option value="2">Moderate</option>
+      <option value="3">Severe</option>
+    </select>
+    <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px">Notes (optional)</div>
+    <textarea id="notes" rows="2" placeholder="Triggers, how you feel, anything unusual..."></textarea>
+  </div>
+  <button class="btn" onclick="saveCheckin()">Save today's check-in ✓</button>
+</div>
+
+<div id="s-meds" class="screen">
+  <div id="meds-list"></div>
+  <div class="card">
+    <span class="card-label">7-day medication adherence</span>
+    <div class="adh-row">
+      <div class="adh-box"><div class="adh-val" id="adh-preg">—</div><div class="adh-lbl">Pregabalin</div></div>
+      <div class="adh-box"><div class="adh-val" id="adh-dulox">—</div><div class="adh-lbl">Duloxetine</div></div>
+      <div class="adh-box"><div class="adh-val" id="adh-panto">—</div><div class="adh-lbl">Pantoprazole</div></div>
+    </div>
+    <div class="chart-wrap" style="height:140px"><canvas id="cMed"></canvas></div>
+  </div>
+  <div class="insight ins-warn" style="margin-bottom:12px">Never stop or reduce these medications without your doctor's guidance.</div>
+  <button class="btn" onclick="saveMeds()">Save medication log ✓</button>
+</div>
+
+<div id="s-stats" class="screen">
+  <div id="stats-inner"><div class="empty"><div class="empty-icon">📊</div><p>Complete at least 3 daily check-ins to unlock analytics.</p></div></div>
+</div>
+
+<div id="s-history" class="screen">
+  <div id="hist-inner"><div class="empty"><div class="empty-icon">📋</div><p>No entries yet.<br>Start your first check-in!</p></div></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="goTo('checkin',this)"><span class="nav-icon">📝</span>Check-in</button>
+  <button class="nav-btn" onclick="goTo('meds',this)"><span class="nav-icon">💊</span>Meds</button>
+  <button class="nav-btn" onclick="goTo('stats',this)"><span class="nav-icon">📈</span>Analytics</button>
+  <button class="nav-btn" onclick="goTo('history',this)"><span class="nav-icon">📅</span>History</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const EK='fm_entries_v4', MK='fm_meds_v4';
+const today=()=>new Date().toISOString().slice(0,10);
+const ge=()=>{try{return JSON.parse(localStorage.getItem(EK)||'[]')}catch(e){return[]}};
+const se=a=>{try{localStorage.setItem(EK,JSON.stringify(a))}catch(e){}};
+const gm=()=>{try{return JSON.parse(localStorage.getItem(MK)||'{}')}catch(e){return{}}};
+const sm=o=>{try{localStorage.setItem(MK,JSON.stringify(o))}catch(e){}};
+
+// Header date
+const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const now=new Date();
+document.getElementById('hdr-date').textContent=days[now.getDay()]+', '+months[now.getMonth()]+' '+now.getDate();
+
+function goTo(id,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='meds')renderMeds();
+  if(id==='stats')renderStats();
+  if(id==='history')renderHistory();
+}
+
+function sv(el,id){document.getElementById(id).textContent=el.value}
+function toggleAct(el){el.classList.toggle('on');el.querySelector('.act-check').textContent=el.classList.contains('on')?'✓':''}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// CHECK-IN SAVE
+function saveCheckin(){
+  const acts=[...document.querySelectorAll('.act-item.on')].map(e=>e.dataset.val);
+  const entry={
+    date:today(),ts:Date.now(),
+    pain:+document.getElementById('pain').value,
+    back:+document.getElementById('back').value,
+    neck:+document.getElementById('neck').value,
+    sleep:+document.getElementById('sleep').value,
+    energy:+document.getElementById('energy').value,
+    fog:+document.getElementById('fog').value,
+    mood:+document.getElementById('mood').value,
+    ibs:+document.getElementById('ibs').value,
+    headache:+document.getElementById('headache').value,
+    activities:acts,
+    adherence:Math.round(acts.length/10*100),
+    notes:document.getElementById('notes').value.trim()
+  };
+  const arr=ge();
+  const idx=arr.findIndex(e=>e.date===entry.date);
+  if(idx>=0)arr[idx]=entry;else arr.push(entry);
+  arr.sort((a,b)=>a.date.localeCompare(b.date));
+  se(arr);
+  showToast("Check-in saved! ✓");
+  document.querySelectorAll('.act-item.on').forEach(e=>{e.classList.remove('on');e.querySelector('.act-check').textContent=''});
+  document.getElementById('notes').value='';
+}
+
+// MEDICATIONS
+const MEDS=[
+  {id:'preg',name:'Pregabalin',sub:'300 mg · Pain & sleep',icon:'💊',cls:'med-icon-1'},
+  {id:'dulox',name:'Duloxetine',sub:'90 mg · Pain & mood',icon:'💊',cls:'med-icon-2'},
+  {id:'panto',name:'Pantoprazole',sub:'IBS & stomach protection',icon:'💊',cls:'med-icon-3'},
+];
+let todayMeds={preg:false,dulox:false,panto:false};
+let medCharts={};
+
+function renderMeds(){
+  const log=gm(), d=today();
+  if(log[d]){MEDS.forEach(m=>todayMeds[m.id]=!!log[d][m.id])}
+  else{MEDS.forEach(m=>todayMeds[m.id]=false)}
+
+  const days7=[];
+  for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);days7.push(dt.toISOString().slice(0,10))}
+
+  document.getElementById('meds-list').innerHTML=MEDS.map(m=>{
+    const taken=todayMeds[m.id];
+    const streak=days7.map(dd=>{
+      const isToday=dd===d;
+      const t=isToday?todayMeds[m.id]:(log[dd]?!!log[dd][m.id]:null);
+      const cls=t===true?'sd-taken':t===false?'sd-miss':'sd-empty';
+      return`<div class="sd ${cls}">${dd.slice(8)}</div>`;
+    }).join('');
+    return`<div class="med-card${taken?' taken':''}" id="mc-${m.id}" onclick="toggleMed('${m.id}')">
+      <div class="med-main">
+        <div class="med-icon ${m.cls}">${m.icon}</div>
+        <div class="med-info"><div class="med-name">${m.name}</div><div class="med-sub">${m.sub}</div></div>
+        <div class="med-circle">${taken?'✓':''}</div>
+      </div>
+      <div class="streak-bar">${streak}</div>
+      <div class="med-note${taken?' open':''}" id="note-${m.id}" onclick="event.stopPropagation()">
+        <textarea rows="1" placeholder="Side effects or notes for ${m.name}..."></textarea>
+      </div>
+    </div>`;
+  }).join('');
+
+  // adherence %
+  const counts={preg:0,dulox:0,panto:0};
+  days7.forEach(dd=>{if(log[dd]){MEDS.forEach(m=>{if(log[dd][m.id])counts[m.id]++})}});
+  document.getElementById('adh-preg').textContent=Math.round(counts.preg/7*100)+'%';
+  document.getElementById('adh-dulox').textContent=Math.round(counts.dulox/7*100)+'%';
+  document.getElementById('adh-panto').textContent=Math.round(counts.panto/7*100)+'%';
+
+  if(medCharts.med){medCharts.med.destroy();delete medCharts.med}
+  const labels=days7.map(d=>d.slice(8));
+  medCharts.med=new Chart(document.getElementById('cMed'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Pregabalin',data:days7.map(d=>log[d]&&log[d].preg?1:0),backgroundColor:'#FCE4EC',borderColor:'#C2185B',borderWidth:1},
+      {label:'Duloxetine',data:days7.map(d=>log[d]&&log[d].dulox?1:0),backgroundColor:'#E0F5F5',borderColor:'#009688',borderWidth:1},
+      {label:'Pantoprazole',data:days7.map(d=>log[d]&&log[d].panto?1:0),backgroundColor:'#F3E8FF',borderColor:'#9C27B0',borderWidth:1},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,max:3,display:false}}}
+  });
+}
+
+function toggleMed(id){
+  todayMeds[id]=!todayMeds[id];
+  renderMeds();
+}
+
+function saveMeds(){
+  const log=gm(), d=today();
+  log[d]={preg:todayMeds.preg,dulox:todayMeds.dulox,panto:todayMeds.panto};
+  sm(log);
+  renderMeds();
+  showToast('Medication log saved! ✓');
+}
+
+// ANALYTICS
+let statCharts={};
+function renderStats(){
+  const arr=ge();
+  const si=document.getElementById('stats-inner');
+  if(arr.length<3){si.innerHTML='<div class="empty"><div class="empty-icon">📊</div><p>Complete at least 3 daily check-ins to unlock analytics.</p></div>';return}
+  const last7=arr.slice(-7);
+  const avg=k=>+(last7.reduce((s,e)=>s+e[k],0)/last7.length).toFixed(1);
+  const avgP=avg('pain'),avgS=avg('sleep'),avgE=avg('energy'),avgAdh=Math.round(last7.reduce((s,e)=>s+e.adherence,0)/last7.length);
+  const trend=arr.length>=6?(()=>{
+    const f=arr.slice(0,3).reduce((s,e)=>s+e.pain,0)/3;
+    const l=arr.slice(-3).reduce((s,e)=>s+e.pain,0)/3;
+    return l<f-0.5?'⬇️ Improving':l>f+0.5?'⬆️ Increasing':'➡️ Stable';
+  })():'—';
+  const labels=last7.map(e=>e.date.slice(5));
+
+  si.innerHTML=`
+    <div class="metrics">
+      <div class="metric"><div class="metric-val">${avgP}</div><div class="metric-lbl">Avg pain (7d)</div></div>
+      <div class="metric"><div class="metric-val">${avgS}</div><div class="metric-lbl">Avg sleep (7d)</div></div>
+      <div class="metric"><div class="metric-val">${avgE}</div><div class="metric-lbl">Avg energy (7d)</div></div>
+      <div class="metric"><div class="metric-val">${avgAdh}%</div><div class="metric-lbl">Adherence (7d)</div></div>
+    </div>
+    <div class="card">
+      <span class="card-label">Pain trend — 7 days &nbsp; <span style="font-size:12px;font-weight:400">${trend}</span></span>
+      <div class="chart-legend">
+        <span><span class="dot" style="background:#C2185B"></span>Overall</span>
+        <span><span class="dot" style="background:#E91E8C"></span>Back & legs</span>
+        <span><span class="dot" style="background:#F48FB1"></span>Neck</span>
+      </div>
+      <div class="chart-wrap"><canvas id="cPain"></canvas></div>
+    </div>
+    <div class="card">
+      <span class="card-label">Sleep, energy &amp; focus</span>
+      <div class="chart-legend">
+        <span><span class="dot" style="background:#009688"></span>Sleep</span>
+        <span><span class="dot" style="background:#9C27B0"></span>Energy</span>
+        <span><span class="dot" style="background:#F59E0B"></span>Focus</span>
+      </div>
+      <div class="chart-wrap"><canvas id="cWell"></canvas></div>
+    </div>
+    <div class="card">
+      <span class="card-label">Program adherence %</span>
+      <div class="chart-wrap" style="height:150px"><canvas id="cAdh"></canvas></div>
+    </div>
+    <div class="card">
+      <span class="card-label">Insights</span>
+      ${insights(arr,avgP,avgS,avgAdh)}
+    </div>
+    <div class="card">
+      <span class="card-label">Activity completion</span>
+      <div class="chart-wrap" style="height:${10*36+60}px"><canvas id="cActs"></canvas></div>
+    </div>
+  `;
+
+  Object.values(statCharts).forEach(c=>{try{c.destroy()}catch(e){}});statCharts={};
+
+  statCharts.pain=new Chart(document.getElementById('cPain'),{type:'line',data:{labels,datasets:[
+    {data:last7.map(e=>e.pain),borderColor:'#C2185B',backgroundColor:'rgba(194,24,91,0.08)',fill:true,tension:.35,pointBackgroundColor:'#C2185B',pointRadius:4},
+    {data:last7.map(e=>e.back),borderColor:'#E91E8C',fill:false,tension:.35,borderDash:[4,3],pointRadius:3},
+    {data:last7.map(e=>e.neck),borderColor:'#F48FB1',fill:false,tension:.35,borderDash:[2,3],pointRadius:3},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:10,ticks:{stepSize:2},grid:{color:'rgba(128,128,128,0.1)'}}}}});
+
+  statCharts.well=new Chart(document.getElementById('cWell'),{type:'line',data:{labels,datasets:[
+    {data:last7.map(e=>e.sleep),borderColor:'#009688',fill:false,tension:.35,pointRadius:4},
+    {data:last7.map(e=>e.energy),borderColor:'#9C27B0',fill:false,tension:.35,pointRadius:4},
+    {data:last7.map(e=>e.fog),borderColor:'#F59E0B',fill:false,tension:.35,borderDash:[4,3],pointRadius:3},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:10,ticks:{stepSize:2},grid:{color:'rgba(128,128,128,0.1)'}}}}});
+
+  statCharts.adh=new Chart(document.getElementById('cAdh'),{type:'bar',data:{labels,datasets:[{data:last7.map(e=>e.adherence),backgroundColor:last7.map(e=>e.adherence>=70?'#FCE4EC':'#F8BBD9'),borderColor:'#C2185B',borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(128,128,128,0.1)'}}}}});
+
+  const AL={walk:'Morning walk',stretch:'Stretching',pool:'Water therapy',yoga:'Yoga/Tai Chi',breath:'Breathing',meditate:'Meditation',diet:'Anti-inflam.',sunlight:'Sunlight',journal:'Journaling',water:'Water 8x'};
+  const ac={};ge().forEach(e=>(e.activities||[]).forEach(a=>{ac[a]=(ac[a]||0)+1}));
+  const ks=Object.keys(AL);
+  statCharts.acts=new Chart(document.getElementById('cActs'),{type:'bar',data:{labels:ks.map(k=>AL[k]),datasets:[{data:ks.map(k=>ac[k]||0),backgroundColor:'#FCE4EC',borderColor:'#C2185B',borderWidth:1}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{stepSize:1},grid:{color:'rgba(128,128,128,0.1)'}}}}});
+}
+
+function insights(arr,avgP,avgS,avgAdh){
+  let h='';
+  const trend=arr.length>=6?(()=>{const f=arr.slice(0,3).reduce((s,e)=>s+e.pain,0)/3,l=arr.slice(-3).reduce((s,e)=>s+e.pain,0)/3;return l<f-0.5?'imp':l>f+0.5?'wors':'stable'})():'—';
+  if(trend==='imp')h+=`<div class="insight ins-good">Pain trend is improving — the program is working. Keep it up.</div>`;
+  if(trend==='wors')h+=`<div class="insight ins-warn">Pain has been increasing. Consider talking to your doctor about your medication.</div>`;
+  if(avgS<5)h+=`<div class="insight ins-warn">Sleep quality is low (${avgS}/10). Poor sleep directly worsens FM pain — prioritize sleep tonight.</div>`;
+  if(avgS>=7)h+=`<div class="insight ins-good">Good sleep this week (${avgS}/10) — your best pain management tool is working.</div>`;
+  if(avgAdh>=70)h+=`<div class="insight ins-good">Program adherence is strong this week (${avgAdh}%) — excellent consistency.</div>`;
+  if(avgAdh<40)h+=`<div class="insight ins-warn">Low adherence (${avgAdh}%). Try committing to just 3 activities as a daily minimum.</div>`;
+  const log=gm();const days7=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days7.push(d.toISOString().slice(0,10))}
+  const missedP=days7.filter(d=>log[d]&&!log[d].preg).length;
+  if(missedP>=3)h+=`<div class="insight ins-warn">Pregabalin was missed ${missedP} days this week — consistent dosing is important for pain control.</div>`;
+  if(!h)h=`<div class="insight ins-info">Keep logging daily — personalized insights appear automatically after 7+ entries.</div>`;
+  return h;
+}
+
+// HISTORY
+function renderHistory(){
+  const arr=ge(),log=gm();
+  const hi=document.getElementById('hist-inner');
+  if(!arr.length){hi.innerHTML='<div class="empty"><div class="empty-icon">📋</div><p>No entries yet.<br>Start your first check-in!</p></div>';return}
+  hi.innerHTML=[...arr].reverse().map(e=>{
+    const adh=e.adherence||0;
+    const pc=adh>=70?'pill-green':adh>=40?'pill-amber':'pill-pink';
+    const ml=log[e.date];
+    const mStr=ml?` · Meds: ${ml.preg?'P':'–'}${ml.dulox?'D':'–'}${ml.panto?'Pa':'–'}`:'';
+    return`<div class="entry">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="entry-date">${e.date}${mStr}</div>
+        <span class="pill ${pc}">${adh}%</span>
+      </div>
+      <div class="entry-stats" style="margin-top:6px">
+        <div class="entry-stat"><span style="color:#C2185B">●</span>&nbsp;Pain <b style="color:#C2185B">${e.pain}</b></div>
+        <div class="entry-stat"><span style="color:#009688">●</span>&nbsp;Sleep <b style="color:#009688">${e.sleep}</b></div>
+        <div class="entry-stat"><span style="color:#9C27B0">●</span>&nbsp;Energy <b style="color:#9C27B0">${e.energy}</b></div>
+        <div class="entry-stat"><span style="color:#F59E0B">●</span>&nbsp;Focus <b style="color:#F59E0B">${e.fog}</b></div>
+      </div>
+      ${e.notes?`<div style="font-size:12px;color:var(--text2);margin-top:6px;font-style:italic">"${e.notes}"</div>`:''}
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
